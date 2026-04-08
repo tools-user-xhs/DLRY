@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>高端送货单系统 | 智能打印 & Word导出</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f5;
+            font-family: 'Inter', 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 40px 24px;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #edf2f7;
+            background: #ffffff;
+            border-radius: 28px 28px 0 0;
+        }
+
+        .card-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #1e4668, #2c6280);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .card-body {
+            padding: 1.8rem 2rem;
+        }
+
+        /* 表单网格 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5b7c99;
+        }
+
+        .input-group input, 
+        .input-group textarea {
+            padding: 0.8rem 1rem;
+            border: 1px solid #dce5ec;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            background: #fefefe;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, 
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        /* 表格区域 */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1.8rem 0 1.2rem;
+            border-radius: 20px;
+            border: 1px solid #ecf3f9;
+            background: #fff;
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 700px;
+        }
+
+        .detail-table th {
+            background: #f8fafd;
+            padding: 14px 10px;
+            font-weight: 600;
+            color: #1f3a4b;
+            border-bottom: 1px solid #e2edf2;
+            text-align: center;
+        }
+
+        .detail-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #eff3f8;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .detail-table input {
+            width: 100%;
+            min-width: 80px;
+            padding: 8px 8px;
+            border: 1px solid #e0e9f0;
+            border-radius: 14px;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: 0.1s;
+        }
+
+        .detail-table input:focus {
+            border-color: #3b82f6;
+            outline: none;
+        }
+
+        .delete-row {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: 0.2s;
+            border-radius: 30px;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-row:hover {
+            background: #fee2e2;
+            color: #e53e3e;
+        }
+
+        .btn-add {
+            background: #f1f5f9;
+            border: 1px dashed #b9d0e3;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #2c6280;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .btn-add:hover {
+            background: #e6f0f9;
+            border-color: #3b82f6;
+        }
+
+        .total-summary {
+            text-align: right;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.8rem 0;
+            color: #1f4e6e;
+        }
+
+        /* 操作栏 */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-top: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #1e4668 0%, #2c6280 100%);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 20px -10px rgba(30,70,104,0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid #cbdde9;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #2c6280;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #9bb7cf;
+        }
+
+        /* 预览区域 */
+        .preview-area {
+            margin-top: 40px;
+        }
+
+        .delivery-note {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.12);
+            padding: 2rem 2rem 2rem 2rem;
+            transition: all 0.2s;
+            border: 1px solid #eef2f8;
+        }
+
+        .note-header {
+            text-align: center;
+            margin-bottom: 1.8rem;
+            border-bottom: 2px solid #e9f0f5;
+            padding-bottom: 1rem;
+        }
+
+        .company-name {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #1e3a4d;
+        }
+
+        .company-addr {
+            font-size: 0.75rem;
+            color: #5f7f9c;
+            margin-top: 6px;
+        }
+
+        .doc-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 0.6rem 0;
+            letter-spacing: 4px;
+            color: #2c5a74;
+        }
+
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #f9fbfe;
+            padding: 1rem 1.2rem;
+            border-radius: 24px;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            gap: 12px;
+        }
+
+        .info-item {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.2rem 0;
+            font-size: 0.8rem;
+        }
+
+        .preview-table th,
+        .preview-table td {
+            border: 1px solid #e2e8f0;
+            padding: 12px 8px;
+            text-align: center;
+            vertical-align: top;
+        }
+
+        .preview-table th {
+            background: #f1f6fc;
+            font-weight: 600;
+            color: #1a3b4e;
+        }
+
+        .amount-total {
+            text-align: right;
+            margin: 1rem 0;
+            padding: 0.8rem 1rem;
+            background: #fafdff;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .sign-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 1.8rem 0 1rem;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 0.8rem;
+            color: #2c5f7a;
+            border-top: 1px dashed #cce0ec;
+            padding-top: 1.5rem;
+        }
+
+        .footer-note {
+            font-size: 0.7rem;
+            color: #7d9ab5;
+            text-align: center;
+            margin-top: 1.5rem;
+            background: #fafcff;
+            padding: 0.8rem;
+            border-radius: 20px;
+        }
+
+        /* 打印时隐藏控制区域，但本页面打印已被新窗口替代，保留以防直接打印 */
+        @media print {
+            body > .container > .card:first-of-type,
+            .action-bar,
+            .btn-primary,
+            .btn-secondary,
+            .btn-add,
+            .total-summary,
+            .card-header:not(:last-child) {
+                display: none !important;
+            }
+            .preview-area {
+                margin-top: 0;
+            }
+            .delivery-note {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                padding: 0.8cm;
+                border-radius: 0;
+            }
+        }
+
+        @media (max-width: 780px) {
+            body {
+                padding: 20px 16px;
+            }
+            .card-body {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 参数输入卡片 -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📄 智能送货单 · 参数配置</h2>
+            <span style="font-size: 0.75rem; color:#6c8eaa;">支持手动编辑 / 导入TXT / 一键打印或下载Word</span>
+        </div>
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>🏢 公司名称</label>
+                    <input type="text" id="companyName" value="XX有限公司" placeholder="公司全称">
+                </div>
+                <div class="input-group">
+                    <label>📍 公司地址</label>
+                    <input type="text" id="companyAddress" value="XX镇XX路XXXXXXXXX" placeholder="地址">
+                </div>
+                <div class="input-group">
+                    <label>📞 电话 / 传真</label>
+                    <input type="text" id="companyPhoneFax" value="电话: XXXXXXXXXXXX  传真: XXXXXXXX" placeholder="电话/传真">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>📄 送货单号 (NO.)</label>
+                    <input type="text" id="deliveryNo" value="Q20220111" placeholder="例如 Q20220111">
+                </div>
+                <div class="input-group">
+                    <label>📅 送货日期</label>
+                    <input type="date" id="deliveryDate" value="2022-01-11">
+                </div>
+                <div class="input-group">
+                    <label>✍️ 制单人</label>
+                    <input type="text" id="preparer" value="张瑾" placeholder="制单人">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>👥 客户名称</label>
+                    <input type="text" id="customerName" placeholder="客户名称" value="宏远商贸有限公司">
+                </div>
+                <div class="input-group">
+                    <label>📞 客户电话</label>
+                    <input type="text" id="customerPhone" placeholder="客户电话" value="0512-88654321">
+                </div>
+                <div class="input-group">
+                    <label>📍 客户地址</label>
+                    <input type="text" id="customerAddress" placeholder="客户地址" value="苏州工业园区星汉街88号">
+                </div>
+                <div class="input-group">
+                    <label>🧑‍💼 联系人</label>
+                    <input type="text" id="contactPerson" placeholder="联系人" value="李经理">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>🖊️ 送货单位经手人</label>
+                    <input type="text" id="senderHand" placeholder="送货单位经手人" value="王海">
+                </div>
+                <div class="input-group">
+                    <label>📦 收货单位经手人</label>
+                    <input type="text" id="receiverHand" placeholder="收货单位经手人" value="赵阳">
+                </div>
+                <div class="input-group">
+                    <label>⏱️ 收货日期/时间</label>
+                    <input type="text" id="receiveDatetime" placeholder="年月日时" value="2022年01月11日 15:30">
+                </div>
+            </div>
+
+            <!-- 产品明细表格编辑区 -->
+            <div style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px;">
+                    <label style="font-weight: 600; font-size: 0.9rem;">📋 产品明细 (可增删行，自动计算小计)</label>
+                    <button type="button" class="btn-add" id="addRowBtn">+ 添加一行</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="detail-table" id="itemsTable">
+                        <thead>
+                            <tr><th>序号</th><th>产品名称</th><th>规格</th><th>单位</th><th>数量</th><th>单价(¥)</th><th>金额(¥)</th><th>备注</th><th style="width: 50px;">操作</th></tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div class="total-summary" id="liveTotalDisplay">💰 合计金额: ¥0.00</div>
+            </div>
+
+            <!-- 操作栏 + 导入/打印/导出 -->
+            <div class="action-bar">
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <input type="file" id="txtUpload" accept=".txt" style="display: none;">
+                    <button class="btn-secondary" id="importTxtBtn">📂 导入 TXT 模板</button>
+                    <button class="btn-secondary" id="downloadSampleBtn">📎 下载示例TXT</button>
+                </div>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button class="btn-primary" id="generateBtn">✨ 生成送货单预览</button>
+                    <button class="btn-primary" id="printBtn" style="background: linear-gradient(105deg, #2c5a6e, #2c7a5e);">🖨️ 打印送货单</button>
+                    <button class="btn-primary" id="wordDownloadBtn" style="background: linear-gradient(105deg, #2b5e7a, #3b7c5c);">📥 下载Word文档</button>
+                </div>
+            </div>
+            <p style="font-size: 0.7rem; color:#8aa9c2; margin-top: 12px;">※ 导入格式：字段名: 值，明细行以“明细:”起始，每行格式：产品名称,规格,单位,数量,单价,备注</p>
+        </div>
+    </div>
+
+    <!-- 预览区域 -->
+    <div class="preview-area" id="previewArea">
+        <div class="card" style="overflow: hidden;">
+            <div class="card-header">
+                <h2>📄 送货单 高级预览 (打印/下载以此为准)</h2>
+            </div>
+            <div class="card-body" id="deliveryPreviewContainer">
+                <div style="text-align: center; padding: 40px 20px; color: #8ba3bc;">点击「生成送货单预览」展示正式模板</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 辅助函数 ----------
+    function formatMoney(val) {
+        let num = parseFloat(val);
+        if (isNaN(num)) return 0;
+        return Math.round(num * 100) / 100;
+    }
+
+    // 数字转大写金额
+    function convertToChineseMoney(money) {
+        if (money === 0 || isNaN(money)) return "零元整";
+        let integerPart = Math.floor(money);
+        let decimalPart = Math.round((money - integerPart) * 100);
+        const chineseNum = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+        const unit = ['', '拾', '佰', '仟'];
+        const bigUnit = ['', '万', '亿'];
+        function convertSection(num) {
+            let str = '';
+            let zeroFlag = false;
+            for (let i = 0; i < 4; i++) {
+                let digit = num % 10;
+                if (digit === 0) {
+                    zeroFlag = true;
+                } else {
+                    if (zeroFlag) str = '零' + str;
+                    str = chineseNum[digit] + unit[i] + str;
+                    zeroFlag = false;
+                }
+                num = Math.floor(num / 10);
+            }
+            return str;
+        }
+        let integerStr = '';
+        let sectionIndex = 0;
+        let numInt = integerPart;
+        if (numInt === 0) integerStr = '零';
+        while (numInt > 0) {
+            let section = numInt % 10000;
+            if (section !== 0) {
+                let sectionStr = convertSection(section);
+                if (sectionIndex > 0) sectionStr += bigUnit[sectionIndex];
+                if (integerStr && sectionStr) {
+                    if (sectionStr.indexOf('零') === 0) integerStr = sectionStr + integerStr;
+                    else integerStr = sectionStr + integerStr;
+                } else {
+                    integerStr = sectionStr + integerStr;
+                }
+            } else {
+                if (integerStr && integerStr[0] !== '零') integerStr = '零' + integerStr;
+            }
+            numInt = Math.floor(numInt / 10000);
+            sectionIndex++;
+        }
+        integerStr = integerStr.replace(/零+$/, '');
+        let result = integerStr + '元';
+        if (decimalPart === 0) {
+            result += '整';
+        } else {
+            let jiao = Math.floor(decimalPart / 10);
+            let fen = decimalPart % 10;
+            if (jiao > 0) result += chineseNum[jiao] + '角';
+            if (fen > 0) result += chineseNum[fen] + '分';
+        }
+        return result;
+    }
+
+    // 更新明细合计
+    function updateTableTotalAndLive() {
+        let total = 0;
+        const rows = document.querySelectorAll('#tableBody tr');
+        rows.forEach((row) => {
+            const qtyInput = row.querySelector('.qty-input');
+            const priceInput = row.querySelector('.price-input');
+            const amountSpan = row.querySelector('.row-amount');
+            let qty = parseFloat(qtyInput?.value) || 0;
+            let price = parseFloat(priceInput?.value) || 0;
+            let amt = formatMoney(qty * price);
+            if (amountSpan) amountSpan.innerText = amt.toFixed(2);
+            total += amt;
+        });
+        document.getElementById('liveTotalDisplay').innerHTML = `💰 合计金额: ¥${total.toFixed(2)}`;
+        return total;
+    }
+
+    function bindRowEvents(row) {
+        const qtyInput = row.querySelector('.qty-input');
+        const priceInput = row.querySelector('.price-input');
+        const update = () => updateTableTotalAndLive();
+        if (qtyInput) qtyInput.addEventListener('input', update);
+        if (priceInput) priceInput.addEventListener('input', update);
+        const delBtn = row.querySelector('.delete-row');
+        if (delBtn) delBtn.addEventListener('click', function() {
+            if (document.querySelectorAll('#tableBody tr').length > 1) {
+                row.remove();
+                renumberRows();
+                updateTableTotalAndLive();
+                generatePreview();   // 实时同步预览
+            } else {
+                alert("至少保留一行明细");
+            }
+        });
+        update();
+    }
+
+    function renumberRows() {
+        const rows = document.querySelectorAll('#tableBody tr');
+        rows.forEach((row, index) => {
+            const seqCell = row.querySelector('.seq-num');
+            if (seqCell) seqCell.innerText = index + 1;
+        });
+    }
+
+    function addNewRow(data = {}) {
+        const tbody = document.getElementById('tableBody');
+        const rowCount = tbody.children.length;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="seq-num">${rowCount+1}</td>
+            <td><input type="text" class="prod-name" value="${escapeHtml(data.name || '')}" placeholder="产品名"></td>
+            <td><input type="text" class="spec" value="${escapeHtml(data.spec || '')}" placeholder="规格"></td>
+            <td><input type="text" class="unit" value="${escapeHtml(data.unit || '个')}" placeholder="单位"></td>
+            <td><input type="number" step="any" class="qty-input" value="${data.qty || 0}"></td>
+            <td><input type="number" step="any" class="price-input" value="${data.price || 0}"></td>
+            <td><span class="row-amount">0.00</span></td>
+            <td><input type="text" class="remark" value="${escapeHtml(data.remark || '')}" placeholder="备注"></td>
+            <td><button class="delete-row" type="button">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+        bindRowEvents(tr);
+        updateTableTotalAndLive();
+        renumberRows();
+        return tr;
+    }
+
+    function escapeHtml(str) { 
+        if (!str) return '';
+        return String(str).replace(/[&<>]/g, function(m){
+            if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;
+        }); 
+    }
+
+    function getCurrentItems() {
+        const items = [];
+        const rows = document.querySelectorAll('#tableBody tr');
+        rows.forEach(row => {
+            items.push({
+                name: row.querySelector('.prod-name')?.value || '',
+                spec: row.querySelector('.spec')?.value || '',
+                unit: row.querySelector('.unit')?.value || '个',
+                qty: parseFloat(row.querySelector('.qty-input')?.value) || 0,
+                price: parseFloat(row.querySelector('.price-input')?.value) || 0,
+                remark: row.querySelector('.remark')?.value || ''
+            });
+        });
+        return items;
+    }
+
+    // 生成预览送货单（同步渲染）
+    function generatePreview() {
+        const company = document.getElementById('companyName').value.trim() || "XX有限公司";
+        const companyAddr = document.getElementById('companyAddress').value.trim();
+        const phoneFax = document.getElementById('companyPhoneFax').value.trim();
+        const deliveryNo = document.getElementById('deliveryNo').value.trim();
+        const deliveryDate = document.getElementById('deliveryDate').value;
+        const preparer = document.getElementById('preparer').value.trim();
+        const customerName = document.getElementById('customerName').value.trim();
+        const customerPhone = document.getElementById('customerPhone').value.trim();
+        const customerAddress = document.getElementById('customerAddress').value.trim();
+        const contactPerson = document.getElementById('contactPerson').value.trim();
+        const senderHand = document.getElementById('senderHand').value.trim();
+        const receiverHand = document.getElementById('receiverHand').value.trim();
+        const receiveDatetime = document.getElementById('receiveDatetime').value.trim();
+
+        const items = getCurrentItems();
+        let totalAmount = 0;
+        const detailRows = items.map((item, idx) => {
+            const amount = formatMoney(item.qty * item.price);
+            totalAmount += amount;
+            return `<tr>
+                <td>${idx+1}</td>
+                <td>${escapeHtml(item.name) || '-'}</td>
+                <td>${escapeHtml(item.spec) || '-'}</td>
+                <td>${escapeHtml(item.unit) || '个'}</td>
+                <td>${item.qty}</td>
+                <td>¥${item.price.toFixed(2)}</td>
+                <td>¥${amount.toFixed(2)}</td>
+                <td>${escapeHtml(item.remark) || ''}</td>
+            </tr>`;
+        }).join('');
+
+        const totalAmountFixed = totalAmount.toFixed(2);
+        const amountCN = convertToChineseMoney(totalAmount);
+
+        const previewHtml = `
+            <div class="delivery-note" id="printableNote">
+                <div class="note-header">
+                    <div class="company-name">${escapeHtml(company)}</div>
+                    <div class="company-addr">${escapeHtml(companyAddr)} &nbsp;|&nbsp; ${escapeHtml(phoneFax)}</div>
+                    <div class="doc-title">送 货 单</div>
+                    <div style="font-size:0.75rem; margin-top: 6px;">NO: ${escapeHtml(deliveryNo)}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-item">客户名称：${escapeHtml(customerName)}</div>
+                    <div class="info-item">客户电话：${escapeHtml(customerPhone)}</div>
+                    <div class="info-item">制单人：${escapeHtml(preparer)}</div>
+                    <div class="info-item">送货日期：${deliveryDate}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-item">客户地址：${escapeHtml(customerAddress)}</div>
+                    <div class="info-item">联系人：${escapeHtml(contactPerson)}</div>
+                </div>
+                <table class="preview-table">
+                    <thead><tr><th>序号</th><th>产品名称</th><th>规格</th><th>单位</th><th>数量</th><th>单价</th><th>金额</th><th>备注</th></tr></thead>
+                    <tbody>${detailRows || '<tr><td colspan="8">暂无明细数据</td></tr>'}</tbody>
+                </table>
+                <div class="amount-total">
+                    合计(大写)：${amountCN}<br>
+                    小写金额：¥${totalAmountFixed}
+                </div>
+                <div class="sign-line">
+                    <span>送货单位及经手人（盖章）：${escapeHtml(senderHand)}</span>
+                    <span>收货单位及经手人（盖章）：${escapeHtml(receiverHand)}</span>
+                    <span>收货日期：${escapeHtml(receiveDatetime) || '    年    月    日    时'}</span>
+                </div>
+                <div class="footer-note">
+                    ※ 注：以上货物请核对数量，如有质量问题，请在收货后3天内通知本公司，逾期恕不负责。
+                </div>
+            </div>
+        `;
+        document.getElementById('deliveryPreviewContainer').innerHTML = previewHtml;
+    }
+
+    // ========== 打印功能：新窗口完美呈现 ==========
+    function printDelivery() {
+        generatePreview(); // 确保内容最新
+        // 获取预览区送货单元素
+        const printContent = document.querySelector('#deliveryPreviewContainer .delivery-note');
+        if (!printContent) {
+            alert("没有找到送货单内容，请先生成预览");
+            return;
+        }
+        // 收集页面所有样式
+        let styles = '';
+        const styleNodes = document.querySelectorAll('style');
+        styleNodes.forEach(style => {
+            styles += style.innerHTML;
+        });
+        // 额外补充打印优化样式
+        const printOptimize = `
+            body {
+                background: white;
+                padding: 20px;
+                margin: 0 auto;
+                font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+            }
+            .delivery-note {
+                max-width: 1100px;
+                margin: 0 auto;
+                box-shadow: none;
+                border: 1px solid #ddd;
+                background: white;
+            }
+            .info-row {
+                background: #f9fbfe;
+            }
+            .preview-table th, .preview-table td {
+                border: 1px solid #aaa;
+            }
+            .footer-note {
+                background: #fafcff;
+            }
+        `;
+        const fullHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>送货单_${document.getElementById('deliveryNo').value || 'print'}</title>
+                <style>${styles} ${printOptimize}</style>
+            </head>
+            <body>
+                ${printContent.outerHTML}
+            </body>
+            </html>
+        `;
+        const printWindow = window.open('', '_blank', 'width=1000,height=800,toolbar=yes,menubar=yes,scrollbars=yes');
+        if (!printWindow) {
+            alert("请允许弹出窗口，以便打印预览");
+            return;
+        }
+        printWindow.document.write(fullHtml);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+    }
+
+    // Word下载功能
+    function downloadWord() {
+        generatePreview();
+        const noteElement = document.querySelector('#deliveryPreviewContainer .delivery-note');
+        if (!noteElement) {
+            alert("请先生成送货单预览");
+            return;
+        }
+        const cloneNote = noteElement.cloneNode(true);
+        let styles = '';
+        const styleNodes = document.querySelectorAll('style');
+        styleNodes.forEach(style => {
+            styles += style.innerHTML;
+        });
+        const docHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>送货单_${document.getElementById('deliveryNo').value || 'export'}</title>
+                <style>
+                    ${styles}
+                    body {
+                        background: white;
+                        padding: 40px 30px;
+                        margin: 0 auto;
+                    }
+                    .delivery-note {
+                        max-width: 1100px;
+                        margin: 0 auto;
+                        box-shadow: none;
+                        border: 1px solid #ccc;
+                    }
+                    .info-row {
+                        background: #f9fbfe;
+                    }
+                </style>
+            </head>
+            <body>
+                ${cloneNote.outerHTML}
+            </body>
+            </html>
+        `;
+        const blob = new Blob([docHtml], { type: 'application/msword' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = `DeliveryNote_${document.getElementById('deliveryNo').value || 'export'}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    // 导入TXT解析
+    function importFromTxt(content) {
+        const lines = content.split(/\r?\n/);
+        let basicMapping = {
+            '公司名称': 'companyName', '公司地址': 'companyAddress', '电话传真': 'companyPhoneFax', '送货单号': 'deliveryNo',
+            '送货日期': 'deliveryDate', '制单人': 'preparer', '客户名称': 'customerName', '客户电话': 'customerPhone',
+            '客户地址': 'customerAddress', '联系人': 'contactPerson', '送货单位经手人': 'senderHand', '收货单位经手人': 'receiverHand',
+            '收货日期': 'receiveDatetime'
+        };
+        let newItems = [];
+        let inDetail = false;
+        for (let line of lines) {
+            line = line.trim();
+            if (line === '') continue;
+            if (line.startsWith('明细:') || line === '明细') {
+                inDetail = true;
+                continue;
+            }
+            if (inDetail) {
+                let parts = line.split(',');
+                if (parts.length >= 4) {
+                    let name = parts[0] || '';
+                    let spec = parts[1] || '';
+                    let unit = parts[2] || '个';
+                    let qty = parseFloat(parts[3]) || 0;
+                    let price = parseFloat(parts[4]) || 0;
+                    let remark = parts[5] || '';
+                    newItems.push({name, spec, unit, qty, price, remark});
+                }
+                continue;
+            }
+            let colonIndex = line.indexOf(':');
+            if (colonIndex > 0) {
+                let key = line.substring(0, colonIndex).trim();
+                let value = line.substring(colonIndex+1).trim();
+                if (basicMapping[key]) {
+                    let inputElem = document.getElementById(basicMapping[key]);
+                    if (inputElem) {
+                        if (inputElem.type === 'date' && value.match(/\d{4}-\d{2}-\d{2}/)) inputElem.value = value;
+                        else inputElem.value = value;
+                    }
+                }
+            }
+        }
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        if (newItems.length === 0) {
+            addNewRow({name: '示例产品', spec: '常规', unit: '个', qty: 1, price: 100, remark: ''});
+        } else {
+            newItems.forEach(item => addNewRow(item));
+        }
+        updateTableTotalAndLive();
+        generatePreview();
+    }
+
+    function initDefaultRows() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        addNewRow({name: '高端配件', spec: 'X1-Pro', unit: '个', qty: 1, price: 100, remark: ''});
+        addNewRow({name: '标准螺丝', spec: 'M4*12', unit: '个', qty: 2, price: 5, remark: ''});
+        addNewRow({name: '垫片', spec: 'D8', unit: '个', qty: 2, price: 0.1, remark: ''});
+        addNewRow({name: '电阻包', spec: '1KΩ', unit: '个', qty: 3, price: 0.01, remark: ''});
+        updateTableTotalAndLive();
+    }
+
+    function downloadSampleTxt() {
+        const sample = `公司名称: XX有限公司
+公司地址: XX镇XX路科技园8号
+电话传真: 电话: 0512-88889999  传真: 0512-88880000
+送货单号: Q20250108
+送货日期: 2025-01-08
+制单人: 陈思敏
+客户名称: 智造未来科技
+客户电话: 0755-23668899
+客户地址: 深圳市南山区数字技术园
+联系人: 周明
+送货单位经手人: 李振国
+收货单位经手人: 王婉清
+收货日期: 2025年01月08日 14:00
+明细:
+精密轴承,6204ZZ,个,2,45.50,急用件
+六角螺母,M6,个,50,0.22,
+铝合金外壳,定制款,个,1,128.00,阳极氧化
+`;
+        const blob = new Blob([sample], {type: 'text/plain'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'delivery_template.txt';
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
+    // 绑定事件
+    document.getElementById('addRowBtn').addEventListener('click', () => { addNewRow(); updateTableTotalAndLive(); generatePreview(); });
+    document.getElementById('generateBtn').addEventListener('click', generatePreview);
+    document.getElementById('printBtn').addEventListener('click', printDelivery);
+    document.getElementById('wordDownloadBtn').addEventListener('click', downloadWord);
+    document.getElementById('importTxtBtn').addEventListener('click', () => { document.getElementById('txtUpload').click(); });
+    document.getElementById('downloadSampleBtn').addEventListener('click', downloadSampleTxt);
+    document.getElementById('txtUpload').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            importFromTxt(ev.target.result);
+            e.target.value = '';
+        };
+        reader.readAsText(file, 'UTF-8');
+    });
+
+    initDefaultRows();
+    generatePreview();
+</script>
+</body>
+</html>
